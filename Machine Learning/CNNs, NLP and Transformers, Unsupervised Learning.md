@@ -51,6 +51,20 @@ Covers: 7 CNNs (Deep Learning for Vision) · 7a CNN Example (MNIST) · 8 NLP, RN
 - 2×2 max pool, stride 2 → 16×16×12.
 - Flatten → FC.
 
+### Output size formula
+$$\text{output} = \frac{W - F + 2P}{S} + 1$$
+- W = input width, F = filter size, P = padding, S = stride.
+- Examples:
+  - 28×28 input, 5×5 filter, P = 0, S = 1 → (28 − 5)/1 + 1 = **24**.
+  - 32×32, 3×3, P = 1, S = 1 → **32**. "Same" padding keeps the size.
+  - 2×2 max pool, S = 2 on 24 → (24 − 2)/2 + 1 = **12**. Pooling halves the size.
+- The depth of a conv output = **number of filters**, not the input depth.
+- **Stride** = how many pixels the filter jumps each step. A bigger stride gives a smaller output.
+- **Max pooling example:**
+  - 2×2 block [[1, 3], [2, 8]] → 8.
+  - It keeps the strongest response in each block, so the network is less sensitive to small shifts.
+  - It cuts computation and has no weights.
+
 ### Parameter counts
 - **FC layer:** inputs × neurons + neurons (biases).
 - **CONV layer:** (filter H × filter W × input channels + 1) × number of filters. **Independent of image size.**
@@ -177,6 +191,23 @@ Covers: 7 CNNs (Deep Learning for Vision) · 7a CNN Example (MNIST) · 8 NLP, RN
   - Each word has a **Query, Key and Value** vector.
   - Query · all Keys → scores → softmax → attention weights.
   - Output = weighted sum of the Values.
+  - In plain English:
+    - Query = "what I'm looking for".
+    - Key = "what I contain".
+    - Value = "what I pass on if picked".
+
+**Scaled dot-product attention:**
+$$\text{Attention}(Q,K,V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right)V$$
+- **Divide by √d_k** (d_k = key size). Big dot products would push softmax to near 0/1, giving tiny gradients; scaling keeps it smooth.
+- Q, K and V are made by multiplying each word's embedding by three learned weight matrices (W_Q, W_K, W_V).
+- **Multi-head attention:**
+  - Several attention "heads" run in parallel, each with its own W_Q, W_K, W_V.
+  - Each head can focus on a different relationship, e.g. one on grammar and one on what a pronoun refers to.
+  - The outputs are concatenated.
+- **Transformer vs RNN:**
+  - Any two words are one step apart, so there's no long-distance forgetting.
+  - The whole sentence is processed at once on a GPU.
+  - Cost: attention is O(n²) in sentence length.
 - Components:
   - **Encoder** (N stacked self-attention layers)
   - **Decoder** (masked self-attention, so it can't see future tokens, plus encoder–decoder attention)
@@ -341,6 +372,11 @@ $$p(x;\mu,\sigma^2) = \frac{1}{\sqrt{2\pi}\sigma}e^{-\frac{(x-\mu)^2}{2\sigma^2}
 - A boxplot of house value per cluster shows one cluster is clearly cheaper.
 - **Choosing K (2–7):** record `model.inertia_` (WCSS, elbow) and `silhouette_score(X, labels, metric='euclidean')`.
 - **Silhouette score:** how well each point fits its own cluster (cohesion) vs other clusters (separation).
+  - Formula: s = (b − a) / max(a, b), averaged over all points.
+    - a = average distance to points in **its own** cluster.
+    - b = average distance to points in the **nearest other** cluster.
+  - Range: −1 to +1.
+  - Example: a = 2, b = 8 → (8 − 2)/8 = **0.75** (good).
   - Near +1 = good.
   - Near 0 = overlapping clusters.
 - Trade-off: separation vs compactness. The lecture shows **K = 4**.

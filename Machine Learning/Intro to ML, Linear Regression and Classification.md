@@ -110,6 +110,8 @@ $$\theta_j := \theta_j - \alpha \frac{\partial J}{\partial \theta_j}$$
 | Stochastic (SGD) | One example | Fast, noisy; good for large datasets |
 | Mini-batch | Small subset | Middle ground |
 
+- Smarter update rules (momentum, RMSprop, **Adam**) build on these. See *Evaluation Measures, Decision Trees and Neural Networks → Adam*.
+
 ### Normal equation
 $$\theta = (X^TX)^{-1}X^Ty$$
 - X = m × n design matrix.
@@ -242,3 +244,16 @@ $$J(\theta) = \frac{1}{2m}\sum(h-y)^2 + \frac{\lambda}{2m}\sum_{j=1}^{n}\theta_j
 - Penalises large weights; **θ₀ is not penalised**.
 - λ too big → all θ → 0 → flat line (underfit). λ too small → still overfits.
 - Update for j ≥ 1: θⱼ := θⱼ − α[(1/m)Σ(h − y)xⱼ + (λ/m)θⱼ].
+- **Why it works:**
+  - Big weights let the model bend sharply to fit noise.
+  - The penalty makes every weight "pay" to be large, so only features that really reduce the error keep big weights.
+  - The result is a smoother, simpler model.
+- In plain English, each update shrinks θⱼ slightly towards 0 (**weight decay**) before the normal gradient step.
+
+| | L2 (Ridge) | L1 (Lasso) |
+|---|---|---|
+| Penalty | λΣθⱼ² | λΣ\|θⱼ\| |
+| Effect | Shrinks all weights, none to exactly 0 | Pushes some weights to exactly 0 |
+| Use | General overfitting fix (the formula above) | Also does **feature selection** |
+
+- Choose λ with a validation set or cross-validation.

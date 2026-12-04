@@ -103,6 +103,15 @@ $$H(S) = -\sum p_i \log_2 p_i \qquad \text{Gain}(S,A) = H(S) - \sum_v \frac{|S_v
 | C4.5 | Gain ratio | Multi-way | Categorical + numerical | Yes |
 | CART | Gini impurity | Binary | Classification + regression | Yes |
 
+- **Gini impurity:**
+  - Formula: G = 1 − Σpᵢ².
+  - Meaning: the chance that two random picks from the node have different classes.
+  - Range: 0 = pure; 0.5 = worst for 2 classes.
+  - Example: 9 yes / 5 no → 1 − (0.64² + 0.36²) = **0.46**.
+  - Same job as entropy (lower = purer), with no log, so it's cheaper to compute.
+- **Gain ratio** (C4.5) = gain ÷ split info.
+  - It penalises features with many values: an ID-like feature gives perfect but useless splits.
+
 ### Pros and cons
 - **Pros:** interpretable rules (not a black box); fast and compact.
 - **Cons:** unstable (small data change → different root).
@@ -206,12 +215,41 @@ $$H(S) = -\sum p_i \log_2 p_i \qquad \text{Gain}(S,A) = H(S) - \sum_v \frac{|S_v
 | Softmax | e^zᵢ / Σe^zⱼ | Sums to 1 | Multi-class output |
 
 - Sigmoid/tanh flatten at the extremes → **vanishing gradients** in deep networks.
+- **Why a non-linearity at all:**
+  - Without one, stacked layers collapse into a single linear function. 10 linear layers = 1 linear layer.
+  - Then the network can't learn XOR or curved boundaries.
+- **Softmax example:**
+  - Raw scores z = [2, 1, 0.1] → eᶻ = [7.39, 2.72, 1.11] → divide by the total 11.21 → **[0.66, 0.24, 0.10]**.
+  - Biggest score → biggest probability, and they all sum to 1.
+  - Paired with **categorical cross-entropy** loss = −log(probability given to the true class).
+    - Example: true class gets 0.66 → loss 0.42; gets 0.10 → loss 2.3.
 
 ### Training
 1. Forward pass.
 2. Loss: MSE for regression, cross-entropy for classification.
 3. Backpropagation: chain rule gives ∂E/∂w for every weight.
 4. Update: Δw = −η·∂E/∂w.
+
+**Backpropagation in plain English**
+- **Goal:** for each weight, find how much the loss changes if that weight is nudged (∂E/∂w).
+- **Output layer:** the error signal δ = (how wrong the output is) × (slope of the activation there).
+- **Hidden layers:** a hidden neuron's δ = (sum of the δ's in the next layer, weighted by its connections to them) × (its own activation slope).
+  - So blame is passed **backwards**, layer by layer. That's the "back" in backpropagation.
+- **Weight gradient** = δ of the neuron the weight feeds into × the activation coming into the weight.
+  - This is the Δ = α·δ·a used in the worked example below.
+- **Chain rule:** ∂E/∂w = ∂E/∂ŷ · ∂ŷ/∂z · ∂z/∂w. Each layer back adds more factors to the product.
+
+**Why gradients vanish**
+- The sigmoid's slope is at most **0.25** (at z = 0), and close to 0 when saturated.
+- Every layer going back multiplies the gradient by one of these slopes. For example, 0.25 multiplied 5 times ≈ 0.001.
+- So early layers barely learn. This is the 0.192 → 0.010 drop in the worked example.
+- **Fixes:**
+  - ReLU: slope = 1 for z > 0.
+  - Good weight initialisation.
+  - Batch normalisation.
+  - Skip connections (ResNet).
+  - LSTM, for sequences.
+- **Exploding gradients** are the opposite (slopes > 1 multiply up). Fix with gradient clipping.
 
 
 ---
@@ -231,7 +269,28 @@ $$H(S) = -\sum p_i \log_2 p_i \qquad \text{Gain}(S,A) = H(S) - \sum_v \frac{|S_v
 | Learning rate | Start ~10⁻⁶, multiply up to ~10, pick the best; retune when other settings change |
 
 - **Vanishing gradients:** use ReLU/ELU/GELU, good weight initialisation, early stopping (`save_best_only=True`).
-- **Dropout:** randomly drops units in training so they can't co-adapt; a separate layer in Keras.
+- **Dropout:**
+  - What it does:
+    - Each training step, a random fraction p (e.g. 0.2–0.5) of the neurons are switched off (output set to 0).
+    - The network can't rely on any one neuron, so features become more robust. This is the same as saying neurons can't "co-adapt".
+    - In effect it trains many smaller sub-networks and averages them, like an ensemble.
+  - **Only during training.** At test time every neuron is used: Keras scales the outputs so the totals match.
+  - In Keras it's a separate layer: `Dropout(0.2)`.
+- **Batch normalisation:**
+  - Normalises each layer's inputs over the mini-batch to mean 0 and std 1, then learns a scale (γ) and shift (β).
+  - Keeps the values flowing between layers in a stable range, so:
+    - higher learning rates are possible
+    - training is faster
+    - vanishing gradients are reduced
+    - there's a slight regularising effect
+- **Early stopping:**
+  - Watch the **validation loss** each epoch, and stop when it hasn't improved for a few epochs (the *patience*).
+  - Keep the best weights (`restore_best_weights=True` / `save_best_only=True`).
+  - Stops training at the point just before overfitting starts.
+- **Epoch vs batch vs iteration:**
+  - Epoch = one full pass over the training data.
+  - Batch = the examples used for one weight update.
+  - Iterations per epoch = training size ÷ batch size (e.g. 33,600 ÷ 32 = 1,050).
 
 ### Worked backpropagation (3-4-1 network, bias = 0)
 - **Forward:** x = [1, 3, 5], w = [0.5, 1.2, −0.3].
@@ -260,8 +319,57 @@ $$H(S) = -\sum p_i \log_2 p_i \qquad \text{Gain}(S,A) = H(S) - \sum_v \frac{|S_v
 
 - Adam's validation loss rises from about epoch 4 (0.10 → 0.15) = **overfitting**.
 
-### Adam
-- **Momentum:** a decaying average of past gradients.
-- **RMSprop:** a separate adaptive step size per parameter.
-- **Bias correction:** fixes early estimates that start at zero.
-- Fast, little tuning, handles sparse gradients.
+### Adam (optimiser)
+**Where it comes up:** first here in Week 6a (SGD vs Adam on MNIST). It is then the default optimiser in Week 7a (CNN, lr 0.001) and in the CA2 CNN.
+
+**What an optimiser is:** the rule for turning gradients into weight updates. Plain gradient descent uses θ := θ − α·g.
+- The same α for every weight.
+- Each step only looks at the current gradient g.
+
+**Problems with plain SGD:**
+- Zig-zags across steep, narrow valleys in the loss surface, so progress is slow.
+- Crawls on flat areas where gradients are tiny.
+- One α for every weight, even though some weights need big steps and others small ones.
+- Mini-batch gradients are noisy, so steps jump around.
+- α needs a lot of tuning.
+
+**Adam = Momentum + RMSprop + bias correction.** Two running averages are kept for each weight.
+
+1. **Momentum (m), the "direction" memory**
+   - m = β₁·m + (1 − β₁)·g, with β₁ = 0.9.
+   - Averages recent gradients, like a ball rolling downhill that builds up speed.
+   - Noise cancels out, and steps speed up when the gradient keeps pointing the same way. This stops the zig-zag.
+2. **RMSprop (v), the "size" memory**
+   - v = β₂·v + (1 − β₂)·g², with β₂ = 0.999.
+   - Averages the *squared* gradients, which measures how big or jumpy each weight's gradient usually is.
+   - The step is divided by √v:
+     - big, jumpy gradients → smaller steps
+     - small gradients → bigger steps
+   - So every weight effectively gets its **own learning rate**.
+3. **Bias correction**
+   - m and v start at 0, so early averages are too small.
+   - Fix: m̂ = m / (1 − β₁ᵗ) and v̂ = v / (1 − β₂ᵗ), where t = step number. This matters only for the first few steps.
+
+**Update rule:**
+$$\theta := \theta - \alpha \frac{\hat m}{\sqrt{\hat v} + \epsilon}$$
+- ε = 10⁻⁸ just stops division by zero.
+- Defaults (the Keras defaults): α = 0.001, β₁ = 0.9, β₂ = 0.999. These usually work without tuning.
+
+| Optimiser | Uses past gradients? | Per-weight step size? | Tuning needed |
+|---|---|---|---|
+| SGD | No | No (one α) | High |
+| SGD + momentum | Yes (direction) | No | Medium |
+| RMSprop | No | Yes | Low |
+| **Adam** | **Yes** | **Yes** | **Low** |
+
+**Pros:**
+- Fast convergence.
+- Works well with defaults.
+- Handles noisy or sparse gradients (e.g. NLP embeddings).
+
+**Cons:**
+- Fits the training data so fast that it can **overfit sooner**, as the MNIST table above shows: 99.7% train accuracy, and validation loss rising from epoch 4.
+- Fixes: early stopping, dropout, a lower α.
+- Well-tuned SGD + momentum sometimes generalises slightly better.
+
+**One-line answer:** Adam is gradient descent that remembers the average direction of recent gradients (momentum) and scales each weight's step by how large its gradients usually are (RMSprop), so it converges faster and needs less learning-rate tuning than SGD.
