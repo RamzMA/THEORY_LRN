@@ -7,15 +7,12 @@ Covers: 1 Intro to ML · 1a Python & Jupyter · 2 Linear Regression & Gradient D
 ## Week 1 — Introduction to Machine Learning
 
 ### Definitions
-- **Arthur Samuel (1959):** ML = getting computers to learn without being explicitly programmed.
+- **Arthur Samuel:** ML = getting computers to learn without being explicitly programmed.
 - **Tom Mitchell:** a program learns from experience **E** on task **T**, measured by performance **P**, if P on T improves with E.
   - Spam filter: T = classify spam/not spam, E = watching you label emails, P = fraction classified correctly.
 - **Supervised ML:** learns the relationship between **descriptive features** and a **target feature** from historical examples, by searching through possible models for the best one.
 - **Traditional programming:** input + rules → output. **ML:** input + output → the machine learns the rules.
 - **Why ML:** too much data to analyse by hand (YouTube ≈ 500 hrs uploaded/min; CERN LHC ≈ 1 PB/s).
-
-### Neural network history (short)
-- 1949 Hebb (neuron interaction) → 1957–58 Rosenblatt's perceptron → decline → 1980s revival → dominant since mid-2010s.
 
 ### Three types of ML
 

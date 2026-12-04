@@ -14,7 +14,6 @@ Covers: 7 CNNs (Deep Learning for Vision) · 7a CNN Example (MNIST) · 8 NLP, RN
   - early layers → edges, lines, colour blobs
   - middle layers → textures, parts (eyes, wheels)
   - late layers → whole objects, faces
-- **ImageNet 2012:** AlexNet (deep CNN) cut error from ≈25% to ≈16%. This started the modern AI era.
 - **Why it works now:**
   - learned features beat hand-designed ones
   - big data
@@ -96,7 +95,7 @@ Covers: 7 CNNs (Deep Learning for Vision) · 7a CNN Example (MNIST) · 8 NLP, RN
   - Plain deep networks got *worse training error* as depth grew (vanishing gradients).
   - Fix: **skip connection**, output = F(x) + x.
   - The gradient flows through the shortcut; the block only learns the residual F(x) ("do nothing" is easy).
-  - 50/101/152 layers; won ImageNet 2015.
+  - Lets 50/101/152-layer networks train.
 - **Datasets:**
   - MNIST: 60k train / 10k test digits, 28×28.
   - CIFAR-10: 60k 32×32 colour images, 10 classes, 50k/10k.
@@ -147,9 +146,9 @@ Covers: 7 CNNs (Deep Learning for Vision) · 7a CNN Example (MNIST) · 8 NLP, RN
 
 ### RNNs
 - CNNs = grids (images); **RNNs = sequences** x(1)…x(τ).
-- **Simple Recurrent Network (Elman):** the hidden state is copied to **context units** and fed back in at the next step = short-term memory.
+- **Simple Recurrent Network (SRN):** the hidden state is copied to **context units** and fed back in at the next step = short-term memory.
   - Hidden at time t depends on the input and hidden at t−1 (which depends on t−2, and so on).
-- **Elman's task:** predict the next word from a toy grammar (24-word one-hot vocabulary; context reset after each sentence).
+- **Word-prediction task:** predict the next word from a toy grammar (24-word one-hot vocabulary; context reset after each sentence).
   - The network activates *all grammatically valid* next words, e.g. every verb after "John".
 - **PCA** of the hidden states (reduced to 2–3 dimensions for plotting) shows:
   - a component tracks **number agreement** (boy/boys → chases/chase)
@@ -159,17 +158,17 @@ Covers: 7 CNNs (Deep Learning for Vision) · 7a CNN Example (MNIST) · 8 NLP, RN
 ### Long-distance dependency problem
 - "boy who chases boy…" vs "boys who chase boys…": the trajectories start apart but **converge**, so the network forgets the subject's number.
 - Information fades over long sequences (vanishing gradients).
-- **LSTM** (Hochreiter & Schmidhuber 1997):
+- **LSTM:**
   - A separate **cell state** works as a "conveyor belt" with only small, controlled changes per step, so gradients flow further back.
   - **Forget gate:** what to drop from the cell state.
   - **Input gate:** what to add.
   - **Output gate:** what to output this step.
   - Each gate is a sigmoid layer (0 to 1 = how much to let through).
   - Example: carries "boys" across "who chase cats" → predicts "feed", not "feeds".
-- **GRU** (2014): a simpler LSTM. LSTMs/GRUs were standard for ~15 years.
+- **GRU:** a simpler LSTM.
 - **Encoder–decoder RNNs** for translation: word-by-word input made them slow and hard to parallelise.
 
-### Transformers (Vaswani et al. 2017, "Attention Is All You Need")
+### Transformers
 - Process the **whole sequence in parallel**, avoiding the RNN's slowness and long-term memory loss.
 - **Positional encoding:** added to embeddings to keep word order.
   - Without it, "Sam beats Alex" = "Alex beats Sam".
@@ -301,7 +300,6 @@ $$J = \sum_{j=1}^{K}\sum_{x_i \in C_j}\|x_i - \mu_j\|^2$$
 - **Anomaly** = a point far from "normal" (outlier, novelty).
   - Context matters (freezing temperatures in July).
   - 1-in-1000 events happen often in big data.
-- Ozone hole (1985): drop in Antarctic ozone found late. Shows why anomaly detection matters.
 - **Causes:** mixed classes (grapefruit among oranges), natural variation, data errors (a 200 lb 2-year-old).
 - **Techniques:** statistical, proximity-based, clustering-based (far from centroids; small clusters), reconstruction-based.
 

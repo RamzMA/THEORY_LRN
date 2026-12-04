@@ -7,7 +7,6 @@ Covers: 4 Evaluation Measures · 4a Decision Trees · 5 Binary Classification Ex
 ## Week 4 — Evaluation Measures
 
 - Always evaluate on **unseen data**. Testing on training data = **peeking**.
-- **N-rays (1903):** Blondlot kept "seeing" N-rays after Wood secretly removed a key part of the apparatus. Design honest evaluations.
 - **Model skill** = score on the chosen measure. "Best" depends on the task:
   - medical: never miss a sick patient
   - ads: slightly better than random can still profit
@@ -60,7 +59,7 @@ Covers: 4 Evaluation Measures · 4a Decision Trees · 5 Binary Classification Ex
 - Splitting, pruning, parent/child.
 - Entropy (impurity), information gain (drop in entropy after a split).
 
-### ID3 (Quinlan 1986)
+### ID3
 1. Calculate the dataset entropy.
 2. Calculate the information gain for each feature.
 3. Split on the **highest gain** (multi-way: one child per value).
@@ -167,21 +166,7 @@ $$H(S) = -\sum p_i \log_2 p_i \qquad \text{Gain}(S,A) = H(S) - \sum_v \frac{|S_v
   - Trained by gradient descent with gradients from **backpropagation**.
 - Types: feedforward, CNN, RNN, residual nets, transformers.
 
-### History
-- **1943** McCulloch & Pitts neuron.
-- **1949** Hebbian learning.
-- **1958** Rosenblatt perceptron.
-- **1969** Minsky & Papert show a single-layer perceptron can't do XOR → decline.
-- **1980s** revival: MLP + backpropagation (1986), Hopfield (1982), Boltzmann machines, Kohonen SOMs.
-  - Hopfield = recurrent associative memory (settles on the nearest stored pattern).
-  - Boltzmann = stochastic, energy-based, learns a distribution.
-  - Kohonen = unsupervised clustering and dimensionality reduction.
-  - All use **symmetric weights** → a stable state → memory.
-- **1990s–2000s** SVMs dominate.
-- **2012 onwards** GPUs + big data.
-- **2024** Hinton & Hopfield win the Nobel Prize in Physics.
-
-### Perceptron (Rosenblatt 1958)
+### Perceptron
 - Linear classifier: z = w·x + b, then a step function: y = 1 if z ≥ 0.
 - **Convergence theorem:** it converges only if the data is **linearly separable**; otherwise it oscillates forever.
 - **XOR** ((0,0), (1,1) → 0; (0,1), (1,0) → 1) can't be split by one line.
@@ -228,10 +213,6 @@ $$H(S) = -\sum p_i \log_2 p_i \qquad \text{Gain}(S,A) = H(S) - \sum_v \frac{|S_v
 3. Backpropagation: chain rule gives ∂E/∂w for every weight.
 4. Update: Δw = −η·∂E/∂w.
 
-- Backpropagation history:
-  - Bryson & Ho 1969 (maths)
-  - Werbos 1974 (first described for neural networks)
-  - Rumelhart, Hinton & Williams 1986 (popularised it)
 
 ---
 
